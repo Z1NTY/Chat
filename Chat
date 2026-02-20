@@ -1,0 +1,317 @@
+--[[
+╔════════════════════════════════╗
+║    Z1NTY SCRIPTS - CHAT        ║
+║       чат для всех             ║
+╚════════════════════════════════╝
+--]]
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "Z1NTY_Chat"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = game.CoreGui
+
+-- Главное окно чата
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 350, 0, 300)
+mainFrame.Position = UDim2.new(0.02, 0, 0.5, -150) -- Слева по центру
+mainFrame.BackgroundColor3 = Color3.fromRGB(5, 15, 30)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+-- Скругление
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = mainFrame
+
+-- Неоновая обводка
+local stroke = Instance.new("UIStroke")
+stroke.Thickness = 2.5
+stroke.Color = Color3.fromRGB(0, 200, 255)
+stroke.Transparency = 0.2
+stroke.Parent = mainFrame
+
+-- Верхняя панель
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 35)
+titleBar.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+titleBar.BackgroundTransparency = 0.3
+titleBar.BorderSizePixel = 0
+titleBar.Parent = mainFrame
+
+-- Скругление верхних углов
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 12)
+titleCorner.Parent = titleBar
+
+-- Название
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -30, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Z1NTY CHAT"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = titleBar
+
+-- Инфо от создателя
+local creatorLabel = Instance.new("TextLabel")
+creatorLabel.Size = UDim2.new(0, 150, 0, 20)
+creatorLabel.Position = UDim2.new(1, -155, 0, 8)
+creatorLabel.BackgroundTransparency = 1
+creatorLabel.Text = "by Z1NTY"
+creatorLabel.TextColor3 = Color3.fromRGB(200, 200, 255)
+creatorLabel.TextScaled = true
+creatorLabel.Font = Enum.Font.Gotham
+creatorLabel.TextXAlignment = Enum.TextXAlignment.Right
+creatorLabel.Parent = titleBar
+
+-- Кнопка сворачивания
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(0, 22, 0, 22)
+toggleBtn.Position = UDim2.new(1, -27, 0, 6.5)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+toggleBtn.BackgroundTransparency = 0.5
+toggleBtn.Text = "−"
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.TextScaled = true
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.BorderSizePixel = 0
+toggleBtn.Parent = titleBar
+
+-- Скругление кнопки
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(1, 0)
+toggleCorner.Parent = toggleBtn
+
+-- Контейнер для сообщений 
+local messagesContainer = Instance.new("ScrollingFrame")
+messagesContainer.Size = UDim2.new(1, -20, 1, -85)
+messagesContainer.Position = UDim2.new(0, 10, 0, 45)
+messagesContainer.BackgroundColor3 = Color3.fromRGB(10, 15, 25)
+messagesContainer.BackgroundTransparency = 0.3
+messagesContainer.BorderSizePixel = 0
+messagesContainer.CanvasSize = UDim2.new(0, 0, 0, 0)
+messagesContainer.ScrollBarThickness = 6
+messagesContainer.ScrollBarImageColor3 = Color3.fromRGB(0, 150, 255)
+messagesContainer.AutomaticCanvasSize = Enum.AutomaticSize.Y
+messagesContainer.Parent = mainFrame
+
+-- Скругление контейнера
+local messagesCorner = Instance.new("UICorner")
+messagesCorner.CornerRadius = UDim.new(0, 8)
+messagesCorner.Parent = messagesContainer
+
+-- Нижняя панель с вводом
+local bottomBar = Instance.new("Frame")
+bottomBar.Size = UDim2.new(1, -20, 0, 40)
+bottomBar.Position = UDim2.new(0, 10, 1, -50)
+bottomBar.BackgroundColor3 = Color3.fromRGB(10, 20, 35)
+bottomBar.BorderSizePixel = 0
+bottomBar.Parent = mainFrame
+
+-- Скругление нижней панели
+local bottomCorner = Instance.new("UICorner")
+bottomCorner.CornerRadius = UDim.new(0, 8)
+bottomCorner.Parent = bottomBar
+
+-- Обводка нижней панели
+local bottomStroke = Instance.new("UIStroke")
+bottomStroke.Thickness = 1.5
+bottomStroke.Color = Color3.fromRGB(0, 200, 255)
+bottomStroke.Transparency = 0.4
+bottomStroke.Parent = bottomBar
+
+-- Поле ввода текста (ЗАПОМНИТЬ!)
+local textBox = Instance.new("TextBox")
+textBox.Size = UDim2.new(1, -50, 1, 0)
+textBox.Position = UDim2.new(0, 10, 0, 0)
+textBox.BackgroundTransparency = 1
+textBox.PlaceholderText = "Введите текст"
+textBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 150)
+textBox.Text = ""
+textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+textBox.TextScaled = true
+textBox.Font = Enum.Font.Gotham
+textBox.TextXAlignment = Enum.TextXAlignment.Left
+textBox.ClearTextOnFocus = false
+textBox.Parent = bottomBar
+
+-- Кнопка отправки
+local sendBtn = Instance.new("TextButton")
+sendBtn.Size = UDim2.new(0, 40, 0, 30)
+sendBtn.Position = UDim2.new(1, -45, 0, 5)
+sendBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+sendBtn.BackgroundTransparency = 0.3
+sendBtn.Text = "➤"
+sendBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+sendBtn.TextScaled = true
+sendBtn.Font = Enum.Font.GothamBold
+sendBtn.BorderSizePixel = 0
+sendBtn.Parent = bottomBar
+
+-- Скругление кнопки отправки
+local sendCorner = Instance.new("UICorner")
+sendCorner.CornerRadius = UDim.new(0, 6)
+sendCorner.Parent = sendBtn
+
+-- ========== ЛОГИКА ЧАТА (Обязательно в коде ввести чтение сообщенмй дркгих)==========
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
+local DefaultChatSystemChatEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+local SayMessageRequest = DefaultChatSystemChatEvents and DefaultChatSystemChatEvents:FindFirstChild("SayMessageRequest")
+
+local player = Players.LocalPlayer
+local chatMessages = {}
+
+-- Функция добавления сообщения в окно
+local function addMessage(username, message, isSystem)
+    local messageFrame = Instance.new("Frame")
+    messageFrame.Size = UDim2.new(1, -10, 0, 30)
+    messageFrame.BackgroundColor3 = isSystem and Color3.fromRGB(0, 80, 120) or Color3.fromRGB(20, 30, 45)
+    messageFrame.BackgroundTransparency = 0.2
+    messageFrame.BorderSizePixel = 0
+    messageFrame.Parent = messagesContainer
+    
+    local msgCorner = Instance.new("UICorner")
+    msgCorner.CornerRadius = UDim.new(0, 6)
+    msgCorner.Parent = messageFrame
+    
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Size = UDim2.new(0, 80, 1, 0)
+    nameLabel.Position = UDim2.new(0, 5, 0, 0)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text = username .. ":"
+    nameLabel.TextColor3 = isSystem and Color3.fromRGB(0, 255, 255) or Color3.fromRGB(0, 200, 255)
+    nameLabel.TextScaled = true
+    nameLabel.Font = Enum.Font.GothamBold
+    nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    nameLabel.Parent = messageFrame
+    
+    local msgLabel = Instance.new("TextLabel")
+    msgLabel.Size = UDim2.new(1, -90, 1, 0)
+    msgLabel.Position = UDim2.new(0, 85, 0, 0)
+    msgLabel.BackgroundTransparency = 1
+    msgLabel.Text = message
+    msgLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    msgLabel.TextScaled = true
+    msgLabel.Font = Enum.Font.Gotham
+    msgLabel.TextXAlignment = Enum.TextXAlignment.Left
+    msgLabel.TextWrapped = true
+    msgLabel.Parent = messageFrame
+    
+    -- Автоматический скролл вниз
+    task.wait()
+    messagesContainer.CanvasPosition = Vector2.new(0, messagesContainer.CanvasSize.Y.Offset)
+    
+    table.insert(chatMessages, messageFrame)
+    
+    -- Ограничение на количество сообщений (чтобы не лагало)
+    if #chatMessages > 50 then
+        local oldMsg = table.remove(chatMessages, 1)
+        oldMsg:Destroy()
+    end
+end
+
+-- Функция отправки сообщения в оригинальный чат Roblox
+local function sendToRobloxChat(msg)
+    if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+        -- Новая система чата
+        local channels = TextChatService:FindFirstChild("TextChannels")
+        if channels then
+            local general = channels:FindFirstChild("RBXGeneral")
+            if general then
+                general:SendAsync(msg)
+            end
+        end
+    else
+        -- Старая система чата
+        if SayMessageRequest then
+            SayMessageRequest:FireServer(msg, "All")
+        else
+            -- Fallback
+            ReplicatedStorage:FindFirstChild("Chat"):FireServer(msg)
+        end
+    end
+end
+
+-- Слушаем сообщения от всех игроков
+for _, plr in pairs(Players:GetPlayers()) do
+    if plr ~= player then
+        plr.Chatted:Connect(function(msg)
+            addMessage(plr.Name, msg)
+        end)
+    end
+end
+
+-- Слушаем новых игроков
+Players.PlayerAdded:Connect(function(plr)
+    plr.Chatted:Connect(function(msg)
+        addMessage(plr.Name, msg)
+    end)
+end)
+
+-- Слушаем свои сообщения
+player.Chatted:Connect(function(msg)
+    addMessage("Вы", msg)
+end)
+
+-- Системное сообщение
+local function systemMessage(msg)
+    addMessage("СИСТЕМА", msg, true)
+end
+
+-- Отправка сообщения
+local function sendMessage()
+    local msg = textBox.Text:gsub("^%s+", ""):gsub("%s+$", "")
+    if msg ~= "" then
+        -- Отправляем в роблоксовский чат
+        sendToRobloxChat(msg)
+        
+        -- Очищаем поле ввода
+        textBox.Text = ""
+    end
+end
+
+-- Обработка кнопки отправки
+sendBtn.MouseButton1Click:Connect(sendMessage)
+
+-- Обработка Enter
+textBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        sendMessage()
+    end
+end)
+
+-- Сворачивание
+local isMinimized = false
+toggleBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    if isMinimized then
+        messagesContainer.Visible = false
+        bottomBar.Visible = false
+        mainFrame.Size = UDim2.new(0, 350, 0, 35)
+        toggleBtn.Text = "+"
+    else
+        messagesContainer.Visible = true
+        bottomBar.Visible = true
+        mainFrame.Size = UDim2.new(0, 350, 0, 300)
+        toggleBtn.Text = "−"
+    end
+end)
+
+-- Приветственное сообщение
+systemMessage("Чат создан компанией Z1NTY SCRIPTS")
+addMessage("Z1NTY", "Добро пожаловать в неоновый чат!")
+
+-- Уведомление о загрузке
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "Z1NTY CHAT",
+    Text = "Чат создан компанией Z1NTY SCRIPTS",
+    Duration = 3
+})
